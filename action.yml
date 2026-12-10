@@ -1,0 +1,40 @@
+name: CapiGuard Theme Release Diff
+description: Compare local rendered storefront captures and add tracking changes to the job summary.
+author: CapiGuard
+branding:
+  icon: activity
+  color: gray-dark
+inputs:
+  before_file:
+    description: Path to the before HTML or exported CapiGuard baseline JSON.
+    required: true
+  after_file:
+    description: Path to the rendered post-release HTML.
+    required: true
+  require_loaders:
+    description: Comma-separated loader IDs that should survive this release.
+    default: ''
+  fail_on_regression:
+    description: Set to true to return a failing exit code when a regression is detected.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Compare tracking signals
+      shell: bash
+      env:
+        BEFORE_CAPTURE: ${{ inputs.before_file }}
+        AFTER_CAPTURE: ${{ inputs.after_file }}
+        REQUIRED_LOADERS: ${{ inputs.require_loaders }}
+        FAIL_ON_REGRESSION: ${{ inputs.fail_on_regression }}
+      run: |
+        args=(diff --github-summary)
+        if [[ -n "$REQUIRED_LOADERS" ]]; then
+          args+=(--require-loader "$REQUIRED_LOADERS")
+        fi
+        case "$FAIL_ON_REGRESSION" in
+          true) args+=(--fail-on-regression) ;;
+          false) ;;
+          *) echo 'fail_on_regression must be true or false.' >&2; exit 2 ;;
+        esac
+        node "$GITHUB_ACTION_PATH/bin/capiguard-audit.mjs" "${args[@]}" -- "$BEFORE_CAPTURE" "$AFTER_CAPTURE" > /dev/null

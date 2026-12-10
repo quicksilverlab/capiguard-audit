@@ -1,0 +1,11 @@
+{
+  "name": "capiguard-audit",
+  "version": "1.0.0",
+  "description": "Compare tracking evidence in owner-supplied rendered storefront captures.",
+  "type": "module",
+  "bin": { "capiguard-audit": "./bin/capiguard-audit.mjs" },
+  "exports": "./src/diff.mjs",
+  "engines": { "node": ">=20" },
+  "files": ["action.yml", "bin", "src/diff.mjs", "fixtures", "test/diff.test.mjs"],
+  "scripts": { "test": "node test/diff.test.mjs" }
+}
